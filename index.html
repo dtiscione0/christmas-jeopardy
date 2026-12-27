@@ -1896,12 +1896,20 @@ Return ONLY JSON: { "clue": "...", "answer": "What is ...?" }`;
       else if (state.mode === 'player' && state.game) app.innerHTML = renderPlayerView();
     }
 
-    window.createNewGame = createNewGame;
-    window.onload = async () => {
-      await initFirebase();
-      state.mode = 'home';
-      render();
-    };
+window.createNewGame = createNewGame;
+window.onload = async () => {
+  state.mode = 'home';
+  render();
+  try {
+    await Promise.race([
+      initFirebase(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase timeout")), 4000))
+    ]);
+  } catch (e) {
+    console.warn("Continuing without waiting on Firebase:", e);
+    showToast("Offline demo mode active (check Firebase settings).", "gold");
+  }
+};
   </script>
 </body>
 </html>
