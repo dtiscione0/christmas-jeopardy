@@ -330,7 +330,260 @@
         gold: 'bg-amber-900/95 border-yellow-400 text-yellow-50'
       };
       const el = document.createElement('div');
-      el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-lg shadow-xl text-sm font-medium animate-pop ${colors[type] \vert{}\vert{} colors.info}`; el.textContent = msg; container.appendChild(el); setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 3200); }  // ========================================================= // 4. DEFAULT CHRISTMAS JEOPARDY BOARD // ========================================================= function createDefaultBoard() { return [ { name: "Holiday Movies", clues: [ { value: 200, clue: "This green Grinch steals Christmas from the residents of this town.", answer: "What is Whoville?" }, { value: 400, clue: "In 'Elf', Buddy says the four main food groups are candy, candy canes, candy corns, and this.", answer: "What is syrup?" }, { value: 600, clue: "In 'Home Alone', Kevin McCallister is accidentally left behind when his family flies to this city.", answer: "What is Paris?" }, { value: 800, clue: "This 1946 classic stars James Stewart as George Bailey, who meets an angel named Clarence.", answer: "What is It's a Wonderful Life?" }, { value: 1000, clue: "The conductor in 'The Polar Express' punches this word into the hero boy's ticket at the end.", answer: "What is BELIEVE?" } ] }, { name: "Carols & Music", clues: [ { value: 200, clue: "This famous reindeer has a 'very shiny nose' that guides Santa's sleigh.", answer: "Who is Rudolph?" }, { value: 400, clue: "On the fifth day of Christmas, my true love gave to me five of these.", answer: "What are golden rings?" }, { value: 600, clue: "This song was actually written for Thanksgiving before becoming a Christmas classic about riding in a one-horse open sleigh.", answer: "What is Jingle Bells?" }, { value: 800, clue: "Mariah Carey's 'All I Want for Christmas Is You' was originally released in this decade.", answer: "What is the 1990s (1994)?" }, { value: 1000, clue: "The carol 'Silent Night' was originally written in this European country in 1818.", answer: "What is Austria?" } ] }, { name: "Santa's Workshop", clues: [ { value: 200, clue: "These cheerful helpers build toys at the North Pole all year long.", answer: "Who are elves?" }, { value: 400, clue: "How many reindeer pull Santa's sleigh when you include Rudolph?", answer: "What is nine?" }, { value: 600, clue: "Besides naughty or nice, Santa checks this famous document twice.", answer: "What is his list?" }, { value: 800, clue: "In the original 1823 poem 'A Visit from St. Nicholas', these two reindeer names rhyme with thunder and lightning.", answer: "Who are Donner and Blitzen?" }, { value: 1000, clue: "St. Nicholas, the historical inspiration for Santa Claus, was a bishop in what is now this modern country.", answer: "What is Turkey?" } ] }, { name: "Winter Traditions", clues: [ { value: 200, clue: "Kids hang these large socks by the chimney with care.", answer: "What are stockings?" }, { value: 400, clue: "If you stand under this green plant with white berries, tradition says you share a kiss.", answer: "What is mistletoe?" }, { value: 600, clue: "This brightly colored red-and-green flower is native to Mexico and popular at Christmas.", answer: "What is a poinsettia?" }, { value: 800, clue: "In Germany, this hidden tree ornament is said to bring good luck and an extra gift to whoever finds it.", answer: "What is the Christmas pickle?" }, { value: 1000, clue: "In Japan, eating dinner from this fast-food chain on Christmas Eve has been a popular tradition since 1974.", answer: "What is KFC?" } ] }, { name: "Sweet Treats", clues: [ { value: 200, clue: "You leave a glass of milk and a plate of these for Santa on Christmas Eve.", answer: "What are cookies?" }, { value: 400, clue: "These striped red-and-white hard candies are shaped like a shepherd's crook.", answer: "What are candy canes?" }, { value: 600, clue: "This spiced biscuit dough is commonly used to build edible miniature houses.", answer: "What is gingerbread?" }, { value: 800, clue: "This rich, creamy holiday drink is traditionally made with milk, sugar, nutmeg, and eggs.", answer: "What is eggnog?" }, { value: 1000, clue: "This traditional Italian sweet dome-shaped bread loaf is studded with candied fruit and raisins.", answer: "What is panettone?" } ] }, { name: "Reindeer Games", clues: [ { value: 200, clue: "You roll three big snowballs to build this friendly winter figure with a carrot nose.", answer: "What is a snowman?" }, { value: 400, clue: "In 'Frosty the Snowman', placing this item on his head brings him to life.", answer: "What is a magic silk hat?" }, { value: 600, clue: "This popular holiday gift exchange game lets players steal already-opened presents.", answer: "What is White Elephant (or Yankee Swap)?" }, { value: 800, clue: "In the movie 'A Christmas Story', Ralphie wants a Red Ryder BB gun, and everyone warns him he'll do this.", answer: "What is shoot his eye out?" }, { value: 1000, clue: "Unlike most other deer species, both male and female reindeer grow these every year.", answer: "What are antlers?" } ] } ]; }  function createDefaultFinalJeopardy() { return { category: "Holiday Firsts", clue: "Sent in London in 1843 by Sir Henry Cole, this festive paper item is considered the first commercially produced version of its kind.", answer: "What is a Christmas card?" }; }  function pickDailyDoubles() { const positions = []; while (positions.length < 2) { const cat = Math.floor(Math.random() * 6); const row = Math.floor(Math.random() * 4) + 1; const key = `${cat}-${row}`; if (!positions.includes(key)) positions.push(key); } return positions; }  // ========================================================= // 5. FIREBASE INIT & AUTH // ========================================================= const appId = typeof __app_id !== 'undefined' ? __app_id : 'christmas-jeopardy-app'; let db = null; let auth = null; let currentUser = null; let unsubscribeGame = null;  async function initFirebase() { try { const firebaseConfig = { apiKey: "AIzaSyCVhRdzQ7egJsVJQnBEQ6Nt8YylGswMHe4", authDomain: "christmas-jeopardy-5e446.firebaseapp.com", databaseURL: "https://christmas-jeopardy-5e446-default-rtdb.firebaseio.com", projectId: "christmas-jeopardy-5e446", storageBucket: "christmas-jeopardy-5e446.firebasestorage.app", messagingSenderId: "53388726793", appId: "1:53388726793:web:3ff5e181e7ed6b6938ded8", measurementId: "G-F2JVMW8CYQ" };  const fbApp = initializeApp(firebaseConfig); db = getFirestore(fbApp); auth = getAuth(fbApp);  if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) { await signInWithCustomToken(auth, __initial_auth_token); } else { await signInAnonymously(auth); } currentUser = auth.currentUser; return true; } catch (err) { console.error("Firebase init error:", err); showToast("Offline demo mode active (check Firestore & Anonymous Auth in Firebase).", "gold"); return false; } }  function gameDocRef(roomCode) { return doc(db, 'artifacts', appId, 'public', 'data', 'jeopardy_games', roomCode.toUpperCase()); }  // ========================================================= // 6. GLOBAL STATE // ========================================================= const state = { mode: 'home', roomCode: '', game: null, playerName: '', playerTeamId: '', showTvAdminDrawer: false, adminTab: 'controls', selectedCategoryForEdit: 0, aiLoading: false, lastBuzzId: null, lastStageKey: null };  const TEAM_COLORS = [ { name: 'Crimson', hex: '#dc2626' }, { name: 'Evergreen', hex: '#16a34a' }, { name: 'Gold', hex: '#eab308' }, { name: 'Frost', hex: '#0284c7' }, { name: 'Plum', hex: '#9333ea' }, { name: 'Candy', hex: '#ec4899' } ];  function generateRoomCode() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let code = ''; for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)]; return code; }  function createInitialGameObject(roomCode) { return { roomCode, createdAt: Date.now(), phase: 'board', categories: createDefaultBoard(), dailyDoubles: pickDailyDoubles(), usedClues: [], teams: [ { id: 't1', name: 'Team Rudolf', color: '#dc2626', score: 0, players: ['Alex', 'Maya'] }, { id: 't2', name: 'Team Frosty', color: '#16a34a', score: 0, players: ['Sam', 'Liam'] }, { id: 't3', name: 'Team Elf', color: '#eab308', score: 0, players: ['Jordan'] } ], controllingTeamId: 't1', activeClue: null, buzzersOpen: false, buzzedPlayer: null, attemptedTeams: [], timerEnabled: true, timerStartedAt: null, finalJeopardy: { ...createDefaultFinalJeopardy(), stage: 'category', submissions: {}, revealTeamIdx: -1 } }; }  async function saveGameUpdate(partial) { if (!state.game \vert{}\vert{} !state.roomCode) return; Object.assign(state.game, partial); render(); if (db && currentUser) { try { await updateDoc(gameDocRef(state.roomCode), partial); } catch (err) { console.error("Failed to sync update:", err); } } }  async function createNewGame() { if (!currentUser && db) { showToast("Authenticating... please try again in a second.", "info"); return; } const code = generateRoomCode(); const newGame = createInitialGameObject(code); state.roomCode = code; state.game = newGame; state.mode = 'tv'; audio.boardOpen();  if (db && currentUser) { try { await setDoc(gameDocRef(code), newGame); subscribeToRoom(code); } catch (err) { console.error("Create game error:", err); showToast("Could not create cloud room; running locally.", "gold"); } } render(); }  async function joinRoom(code, targetMode) { const cleanCode = code.trim().toUpperCase(); if (cleanCode.length !== 4) { showToast("Please enter a valid 4-character Room Code.", "error"); return; } if (!db \vert{}\vert{} !currentUser) { showToast("Real-time server unavailable. Try creating a local game.", "error"); return; } try { const snap = await getDoc(gameDocRef(cleanCode)); if (!snap.exists()) { showToast(`Room "${cleanCode}" not found. Check the code on the TV!`, "error");
+      el.className = `pointer-events-auto border-l-4 px-4 py-3 rounded-lg shadow-xl text-sm font-medium animate-pop ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // =========================================================
+    // 4. DEFAULT CHRISTMAS JEOPARDY BOARD
+    // =========================================================
+    function createDefaultBoard() {
+      return [
+        {
+          name: "Holiday Movies",
+          clues: [
+            { value: 200, clue: "This green Grinch steals Christmas from the residents of this town.", answer: "What is Whoville?" },
+            { value: 400, clue: "In 'Elf', Buddy says the four main food groups are candy, candy canes, candy corns, and this.", answer: "What is syrup?" },
+            { value: 600, clue: "In 'Home Alone', Kevin McCallister is accidentally left behind when his family flies to this city.", answer: "What is Paris?" },
+            { value: 800, clue: "This 1946 classic stars James Stewart as George Bailey, who meets an angel named Clarence.", answer: "What is It's a Wonderful Life?" },
+            { value: 1000, clue: "The conductor in 'The Polar Express' punches this word into the hero boy's ticket at the end.", answer: "What is BELIEVE?" }
+          ]
+        },
+        {
+          name: "Carols & Music",
+          clues: [
+            { value: 200, clue: "This famous reindeer has a 'very shiny nose' that guides Santa's sleigh.", answer: "Who is Rudolph?" },
+            { value: 400, clue: "On the fifth day of Christmas, my true love gave to me five of these.", answer: "What are golden rings?" },
+            { value: 600, clue: "This song was actually written for Thanksgiving before becoming a Christmas classic about riding in a one-horse open sleigh.", answer: "What is Jingle Bells?" },
+            { value: 800, clue: "Mariah Carey's 'All I Want for Christmas Is You' was originally released in this decade.", answer: "What is the 1990s (1994)?" },
+            { value: 1000, clue: "The carol 'Silent Night' was originally written in this European country in 1818.", answer: "What is Austria?" }
+          ]
+        },
+        {
+          name: "Santa's Workshop",
+          clues: [
+            { value: 200, clue: "These cheerful helpers build toys at the North Pole all year long.", answer: "Who are elves?" },
+            { value: 400, clue: "How many reindeer pull Santa's sleigh when you include Rudolph?", answer: "What is nine?" },
+            { value: 600, clue: "Besides naughty or nice, Santa checks this famous document twice.", answer: "What is his list?" },
+            { value: 800, clue: "In the original 1823 poem 'A Visit from St. Nicholas', these two reindeer names rhyme with thunder and lightning.", answer: "Who are Donner and Blitzen?" },
+            { value: 1000, clue: "St. Nicholas, the historical inspiration for Santa Claus, was a bishop in what is now this modern country.", answer: "What is Turkey?" }
+          ]
+        },
+        {
+          name: "Winter Traditions",
+          clues: [
+            { value: 200, clue: "Kids hang these large socks by the chimney with care.", answer: "What are stockings?" },
+            { value: 400, clue: "If you stand under this green plant with white berries, tradition says you share a kiss.", answer: "What is mistletoe?" },
+            { value: 600, clue: "This brightly colored red-and-green flower is native to Mexico and popular at Christmas.", answer: "What is a poinsettia?" },
+            { value: 800, clue: "In Germany, this hidden tree ornament is said to bring good luck and an extra gift to whoever finds it.", answer: "What is the Christmas pickle?" },
+            { value: 1000, clue: "In Japan, eating dinner from this fast-food chain on Christmas Eve has been a popular tradition since 1974.", answer: "What is KFC?" }
+          ]
+        },
+        {
+          name: "Sweet Treats",
+          clues: [
+            { value: 200, clue: "You leave a glass of milk and a plate of these for Santa on Christmas Eve.", answer: "What are cookies?" },
+            { value: 400, clue: "These striped red-and-white hard candies are shaped like a shepherd's crook.", answer: "What are candy canes?" },
+            { value: 600, clue: "This spiced biscuit dough is commonly used to build edible miniature houses.", answer: "What is gingerbread?" },
+            { value: 800, clue: "This rich, creamy holiday drink is traditionally made with milk, sugar, nutmeg, and eggs.", answer: "What is eggnog?" },
+            { value: 1000, clue: "This traditional Italian sweet dome-shaped bread loaf is studded with candied fruit and raisins.", answer: "What is panettone?" }
+          ]
+        },
+        {
+          name: "Reindeer Games",
+          clues: [
+            { value: 200, clue: "You roll three big snowballs to build this friendly winter figure with a carrot nose.", answer: "What is a snowman?" },
+            { value: 400, clue: "In 'Frosty the Snowman', placing this item on his head brings him to life.", answer: "What is a magic silk hat?" },
+            { value: 600, clue: "This popular holiday gift exchange game lets players steal already-opened presents.", answer: "What is White Elephant (or Yankee Swap)?" },
+            { value: 800, clue: "In the movie 'A Christmas Story', Ralphie wants a Red Ryder BB gun, and everyone warns him he'll do this.", answer: "What is shoot his eye out?" },
+            { value: 1000, clue: "Unlike most other deer species, both male and female reindeer grow these every year.", answer: "What are antlers?" }
+          ]
+        }
+      ];
+    }
+
+    function createDefaultFinalJeopardy() {
+      return {
+        category: "Holiday Firsts",
+        clue: "Sent in London in 1843 by Sir Henry Cole, this festive paper item is considered the first commercially produced version of its kind.",
+        answer: "What is a Christmas card?"
+      };
+    }
+
+    function pickDailyDoubles() {
+      const positions = [];
+      while (positions.length < 2) {
+        const cat = Math.floor(Math.random() * 6);
+        const row = Math.floor(Math.random() * 4) + 1;
+        const key = `${cat}-${row}`;
+        if (!positions.includes(key)) positions.push(key);
+      }
+      return positions;
+    }
+
+    // =========================================================
+    // 5. FIREBASE INIT & AUTH
+    // =========================================================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'christmas-jeopardy-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeGame = null;
+
+    async function initFirebase() {
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyCVhRdzQ7egJsVJQnBEQ6Nt8YylGswMHe4",
+          authDomain: "christmas-jeopardy-5e446.firebaseapp.com",
+          databaseURL: "https://christmas-jeopardy-5e446-default-rtdb.firebaseio.com",
+          projectId: "christmas-jeopardy-5e446",
+          storageBucket: "christmas-jeopardy-5e446.firebasestorage.app",
+          messagingSenderId: "53388726793",
+          appId: "1:53388726793:web:3ff5e181e7ed6b6938ded8",
+          measurementId: "G-F2JVMW8CYQ"
+        };
+
+        const fbApp = initializeApp(firebaseConfig);
+        db = getFirestore(fbApp);
+        auth = getAuth(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        return true;
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        showToast("Offline demo mode active (check Firestore & Anonymous Auth in Firebase).", "gold");
+        return false;
+      }
+    }
+
+    function gameDocRef(roomCode) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'jeopardy_games', roomCode.toUpperCase());
+    }
+
+    // =========================================================
+    // 6. GLOBAL STATE
+    // =========================================================
+    const state = {
+      mode: 'home',
+      roomCode: '',
+      game: null,
+      playerName: '',
+      playerTeamId: '',
+      showTvAdminDrawer: false,
+      adminTab: 'controls',
+      selectedCategoryForEdit: 0,
+      aiLoading: false,
+      lastBuzzId: null,
+      lastStageKey: null
+    };
+
+    const TEAM_COLORS = [
+      { name: 'Crimson', hex: '#dc2626' },
+      { name: 'Evergreen', hex: '#16a34a' },
+      { name: 'Gold', hex: '#eab308' },
+      { name: 'Frost', hex: '#0284c7' },
+      { name: 'Plum', hex: '#9333ea' },
+      { name: 'Candy', hex: '#ec4899' }
+    ];
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function createInitialGameObject(roomCode) {
+      return {
+        roomCode,
+        createdAt: Date.now(),
+        phase: 'board',
+        categories: createDefaultBoard(),
+        dailyDoubles: pickDailyDoubles(),
+        usedClues: [],
+        teams: [
+          { id: 't1', name: 'Team Rudolf', color: '#dc2626', score: 0, players: ['Alex', 'Maya'] },
+          { id: 't2', name: 'Team Frosty', color: '#16a34a', score: 0, players: ['Sam', 'Liam'] },
+          { id: 't3', name: 'Team Elf', color: '#eab308', score: 0, players: ['Jordan'] }
+        ],
+        controllingTeamId: 't1',
+        activeClue: null,
+        buzzersOpen: false,
+        buzzedPlayer: null,
+        attemptedTeams: [],
+        timerEnabled: true,
+        timerStartedAt: null,
+        finalJeopardy: {
+          ...createDefaultFinalJeopardy(),
+          stage: 'category',
+          submissions: {},
+          revealTeamIdx: -1
+        }
+      };
+    }
+
+    async function saveGameUpdate(partial) {
+      if (!state.game || !state.roomCode) return;
+      Object.assign(state.game, partial);
+      render();
+      if (db && currentUser) {
+        try {
+          await updateDoc(gameDocRef(state.roomCode), partial);
+        } catch (err) {
+          console.error("Failed to sync update:", err);
+        }
+      }
+    }
+
+    async function createNewGame() {
+      if (!currentUser && db) {
+        showToast("Authenticating... please try again in a second.", "info");
+        return;
+      }
+      const code = generateRoomCode();
+      const newGame = createInitialGameObject(code);
+      state.roomCode = code;
+      state.game = newGame;
+      state.mode = 'tv';
+      audio.boardOpen();
+
+      if (db && currentUser) {
+        try {
+          await setDoc(gameDocRef(code), newGame);
+          subscribeToRoom(code);
+        } catch (err) {
+          console.error("Create game error:", err);
+          showToast("Could not create cloud room; running locally.", "gold");
+        }
+      }
+      render();
+    }
+
+    async function joinRoom(code, targetMode) {
+      const cleanCode = code.trim().toUpperCase();
+      if (cleanCode.length !== 4) {
+        showToast("Please enter a valid 4-character Room Code.", "error");
+        return;
+      }
+      if (!db || !currentUser) {
+        showToast("Real-time server unavailable. Try creating a local game.", "error");
+        return;
+      }
+      try {
+        const snap = await getDoc(gameDocRef(cleanCode));
+        if (!snap.exists()) {
+          showToast(`Room "${cleanCode}" not found. Check the code on the TV!`, "error");
           return;
         }
         state.roomCode = cleanCode;
@@ -422,3 +675,1233 @@
           const usedBadge = isUsed ? `<span style="background:#64748b; color:#fff; padding:2px 6px; border-radius:4px; font-size:10px; margin-left:6px;">PLAYED</span>` : '';
           html += `
             <div style="border:1px solid #cbd5e1; border-radius:6px; padding:10px; background:${isUsed ? '#f1f5f9' : '#f8fafc'}; opacity:${isUsed ? '0.72' : '1'};">
+              <div style="font-weight:bold; color:#0b2545; font-size:14px;">$${q.value}${ddBadge}${usedBadge}</div>
+              <div style="margin:4px 0; font-size:14px;"><strong>Clue:</strong> ${escapeHtml(q.clue)}</div>
+              <div style="color:#166534; font-size:14px;"><strong>Answer:</strong> ${escapeHtml(q.answer)}</div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      });
+
+      if (g.finalJeopardy) {
+        html += `
+          <h2 style="background:#991b1b; color:#ffd700; padding:8px 12px; border-radius:6px; margin-top:22px; margin-bottom:8px; font-size:16px;">
+            🏆 Final Jeopardy — ${escapeHtml(g.finalJeopardy.category)}
+          </h2>
+          <div style="border:2px solid #991b1b; border-radius:6px; padding:12px; background:#fef2f2;">
+            <div style="margin-bottom:4px; font-size:14px;"><strong>Clue:</strong> ${escapeHtml(g.finalJeopardy.clue)}</div>
+            <div style="color:#166534; font-size:14px;"><strong>Answer:</strong> ${escapeHtml(g.finalJeopardy.answer)}</div>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    window.openCheatSheet = () => {
+      let modal = document.getElementById('host-cheatsheet-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'host-cheatsheet-modal';
+        modal.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:9999; overflow-y:auto; padding:16px;';
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <div style="max-width:860px; margin:0 auto; background:#fff; border-radius:12px; padding:18px; position:relative; box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+          <div style="position:sticky; top:0; background:#fff; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:8px; z-index:10;">
+            <button onclick="exportCheatSheet()" style="background:#166534; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">
+              ⬇️ Export / Print
+            </button>
+            <button onclick="document.getElementById('host-cheatsheet-modal').style.display='none'" style="background:#dc2626; color:#fff; border:none; padding:7px 14px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">
+              ✕ Close
+            </button>
+          </div>
+          ${buildCheatSheetHTML()}
+        </div>
+      `;
+      modal.style.display = 'block';
+    };
+
+    window.exportCheatSheet = () => {
+      const content = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Christmas Jeopardy Host Cheat Sheet</title></head><body style="padding:16px; background:#fff;">${buildCheatSheetHTML()}<script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`;
+      const blob = new Blob([content], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `christmas-jeopardy-cheat-sheet-${state.roomCode || 'game'}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Cheat sheet exported! Open it on any device or print to PDF.", "success");
+    };
+
+    // =========================================================
+    // 8. GEMINI API QUESTION GENERATOR
+    // =========================================================
+    async function callGeminiJSON(prompt) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json" }
+      };
+
+      let delay = 1000;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error("Empty response");
+          return JSON.parse(text);
+        } catch (err) {
+          if (attempt === 2) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function generateFullBoardAI() {
+      if (state.aiLoading) return;
+      state.aiLoading = true;
+      render();
+      try {
+        const prompt = `Create a fun Christmas Jeopardy game board with exactly 6 festive categories and 5 clues per category (values 200, 400, 600, 800, 1000), plus 1 Final Jeopardy clue.
+Difficulty MUST span age ranges:
+- 200: very kid-friendly and accessible
+- 400-600: family/all ages
+- 800-1000: trickier holiday trivia for teens and adults
+Format answers as Jeopardy questions (e.g., "What is ...?" or "Who is ...?").
+Return ONLY valid JSON with this exact structure:
+{
+  "categories": [
+    {
+      "name": "Category Name",
+      "clues": [
+        { "value": 200, "clue": "...", "answer": "..." },
+        { "value": 400, "clue": "...", "answer": "..." },
+        { "value": 600, "clue": "...", "answer": "..." },
+        { "value": 800, "clue": "...", "answer": "..." },
+        { "value": 1000, "clue": "...", "answer": "..." }
+      ]
+    }
+  ],
+  "finalJeopardy": { "category": "...", "clue": "...", "answer": "..." }
+}`;
+        const result = await callGeminiJSON(prompt);
+        if (result.categories && result.categories.length === 6) {
+          await saveGameUpdate({
+            categories: result.categories,
+            usedClues: [],
+            dailyDoubles: pickDailyDoubles(),
+            finalJeopardy: {
+              ...state.game.finalJeopardy,
+              category: result.finalJeopardy?.category || "Holiday Traditions",
+              clue: result.finalJeopardy?.clue || "This classic holiday song was written in 1942 for the film Holiday Inn.",
+              answer: result.finalJeopardy?.answer || "What is White Christmas?",
+              stage: 'category',
+              submissions: {}
+            }
+          });
+          showToast("Brand new AI Christmas board generated!", "success");
+        }
+      } catch (err) {
+        console.error("AI board error:", err);
+        showToast("Could not generate board right now. Please try again.", "error");
+      } finally {
+        state.aiLoading = false;
+        render();
+      }
+    }
+
+    async function regenerateSingleClueAI(catIdx, rowIdx) {
+      if (state.aiLoading) return;
+      state.aiLoading = true;
+      render();
+      try {
+        const cat = state.game.categories[catIdx];
+        const value = cat.clues[rowIdx].value;
+        const level = value <= 200 ? "kid-friendly/easy" : value <= 600 ? "family-friendly/medium" : "tricky adult holiday trivia";
+        const prompt = `Generate 1 fresh Christmas Jeopardy clue for the category "${cat.name}" worth $${value} (${level}).
+Return ONLY JSON: { "clue": "...", "answer": "What is ...?" }`;
+        const result = await callGeminiJSON(prompt);
+        if (result.clue && result.answer) {
+          const updatedCats = JSON.parse(JSON.stringify(state.game.categories));
+          updatedCats[catIdx].clues[rowIdx].clue = result.clue;
+          updatedCats[catIdx].clues[rowIdx].answer = result.answer;
+          await saveGameUpdate({ categories: updatedCats });
+          showToast(`Swapped $${value} clue in ${cat.name}!`, "success");
+        }
+      } catch (err) {
+        showToast("Failed to swap clue.", "error");
+      } finally {
+        state.aiLoading = false;
+        render();
+      }
+    }
+
+    // =========================================================
+    // 9. GAME ACTIONS
+    // =========================================================
+    window.selectClue = async (catIdx, rowIdx) => {
+      const key = `${catIdx}-${rowIdx}`;
+      if (state.game.usedClues.includes(key)) return;
+      const clueObj = state.game.categories[catIdx].clues[rowIdx];
+      const isDD = state.game.dailyDoubles.includes(key);
+
+      const used = [...state.game.usedClues, key];
+      const activeClue = {
+        catIdx,
+        rowIdx,
+        categoryName: state.game.categories[catIdx].name,
+        value: clueObj.value,
+        clue: clueObj.clue,
+        answer: clueObj.answer,
+        isDailyDouble: isDD,
+        wager: isDD ? Math.max(200, Math.min(1000, getTeam(state.game.controllingTeamId)?.score || 1000)) : clueObj.value,
+        revealAnswer: false
+      };
+
+      if (isDD) {
+        if (state.mode === 'tv') audio.dailyDouble();
+        await saveGameUpdate({
+          phase: 'dailyDouble',
+          usedClues: used,
+          activeClue,
+          buzzersOpen: false,
+          buzzedPlayer: null,
+          attemptedTeams: [],
+          timerStartedAt: null
+        });
+      } else {
+        await saveGameUpdate({
+          phase: 'clue',
+          usedClues: used,
+          activeClue,
+          buzzersOpen: false,
+          buzzedPlayer: null,
+          attemptedTeams: [],
+          timerStartedAt: null
+        });
+      }
+    };
+
+    function getTeam(teamId) {
+      return state.game?.teams.find(t => t.id === teamId);
+    }
+
+    window.unlockBuzzers = async () => {
+      await saveGameUpdate({
+        buzzersOpen: true,
+        buzzedPlayer: null,
+        timerStartedAt: null
+      });
+    };
+
+    window.lockBuzzers = async () => {
+      await saveGameUpdate({ buzzersOpen: false });
+    };
+
+    window.playerBuzz = async () => {
+      if (!state.game.buzzersOpen || state.game.buzzedPlayer) return;
+      if (state.game.attemptedTeams.includes(state.playerTeamId)) {
+        showToast("Your team already guessed on this clue!", "error");
+        return;
+      }
+      const team = getTeam(state.playerTeamId);
+      const buzzObj = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        name: state.playerName || 'Player',
+        teamId: state.playerTeamId,
+        teamName: team?.name || 'Team',
+        teamColor: team?.color || '#ffcc00',
+        ts: Date.now()
+      };
+      audio.buzz();
+      await saveGameUpdate({
+        buzzedPlayer: buzzObj,
+        buzzersOpen: false,
+        timerStartedAt: state.game.timerEnabled ? Date.now() : null
+      });
+    };
+
+    window.markCorrect = async () => {
+      const ac = state.game.activeClue;
+      if (!ac) return;
+      const targetTeamId = ac.isDailyDouble ? state.game.controllingTeamId : state.game.buzzedPlayer?.teamId;
+      if (!targetTeamId) return;
+
+      const delta = ac.isDailyDouble ? Number(ac.wager || 0) : Number(ac.value);
+      const updatedTeams = state.game.teams.map(t =>
+        t.id === targetTeamId ? { ...t, score: t.score + delta } : t
+      );
+      audio.correct();
+      await saveGameUpdate({
+        teams: updatedTeams,
+        controllingTeamId: targetTeamId,
+        activeClue: { ...ac, revealAnswer: true },
+        buzzersOpen: false,
+        buzzedPlayer: null,
+        timerStartedAt: null
+      });
+    };
+
+    window.markIncorrect = async () => {
+      const ac = state.game.activeClue;
+      if (!ac) return;
+      audio.wrong();
+
+      if (ac.isDailyDouble) {
+        await saveGameUpdate({
+          activeClue: { ...ac, revealAnswer: true },
+          buzzersOpen: false,
+          buzzedPlayer: null,
+          timerStartedAt: null
+        });
+        return;
+      }
+
+      const wrongTeamId = state.game.buzzedPlayer?.teamId;
+      const attempted = wrongTeamId && !state.game.attemptedTeams.includes(wrongTeamId)
+        ? [...state.game.attemptedTeams, wrongTeamId]
+        : [...state.game.attemptedTeams];
+
+      const remaining = state.game.teams.filter(t => !attempted.includes(t.id));
+      await saveGameUpdate({
+        attemptedTeams: attempted,
+        buzzedPlayer: null,
+        buzzersOpen: remaining.length > 0,
+        timerStartedAt: null
+      });
+
+      if (remaining.length === 0) {
+        showToast("All teams tried! Click Reveal Answer to move on.", "gold");
+      } else {
+        showToast("No points deducted! Buzzers reopened for remaining teams.", "info");
+      }
+    };
+
+    window.revealClueAnswer = async () => {
+      if (!state.game.activeClue) return;
+      await saveGameUpdate({
+        activeClue: { ...state.game.activeClue, revealAnswer: true },
+        buzzersOpen: false,
+        timerStartedAt: null
+      });
+    };
+
+    window.returnToBoard = async () => {
+      await saveGameUpdate({
+        phase: 'board',
+        activeClue: null,
+        buzzersOpen: false,
+        buzzedPlayer: null,
+        attemptedTeams: [],
+        timerStartedAt: null
+      });
+    };
+
+    window.startDailyDoubleClue = async () => {
+      const wagerInput = document.getElementById('dd-wager-input');
+      const team = getTeam(state.game.controllingTeamId);
+      const maxWager = Math.max(team?.score || 0, 1000);
+      let wager = wagerInput ? parseInt(wagerInput.value, 10) : state.game.activeClue.wager;
+      if (isNaN(wager) || wager < 0) wager = 0;
+      if (wager > maxWager) wager = maxWager;
+
+      await saveGameUpdate({
+        phase: 'clue',
+        activeClue: { ...state.game.activeClue, wager },
+        timerStartedAt: state.game.timerEnabled ? Date.now() : null
+      });
+    };
+
+    window.triggerFinalJeopardy = async () => {
+      await saveGameUpdate({
+        phase: 'finalJeopardy',
+        activeClue: null,
+        buzzersOpen: false,
+        buzzedPlayer: null,
+        finalJeopardy: {
+          ...state.game.finalJeopardy,
+          stage: 'category',
+          submissions: {},
+          revealTeamIdx: -1
+        }
+      });
+    };
+
+    window.setFJStage = async (stage) => {
+      if (stage === 'clue' && state.mode === 'tv') audio.startThinkMusic();
+      else audio.stopThinkMusic();
+      await saveGameUpdate({
+        finalJeopardy: { ...state.game.finalJeopardy, stage }
+      });
+    };
+
+    window.submitPlayerFJ = async () => {
+      const team = getTeam(state.playerTeamId);
+      if (!team) return;
+      const wagerEl = document.getElementById('fj-player-wager');
+      const ansEl = document.getElementById('fj-player-answer');
+      const maxWager = Math.max(0, team.score);
+      let wager = parseInt(wagerEl?.value || '0', 10);
+      if (isNaN(wager) || wager < 0) wager = 0;
+      if (wager > maxWager) wager = maxWager;
+      const answer = (ansEl?.value || '').trim();
+
+      const subs = { ...(state.game.finalJeopardy.submissions || {}) };
+      subs[team.id] = { wager, answer, revealed: false, judged: 'pending' };
+      await saveGameUpdate({
+        finalJeopardy: { ...state.game.finalJeopardy, submissions: subs }
+      });
+      showToast("Final Jeopardy locked in!", "success");
+    };
+
+    window.judgeFJTeam = async (teamId, isCorrect) => {
+      const subs = { ...(state.game.finalJeopardy.submissions || {}) };
+      const sub = subs[teamId] || { wager: 0, answer: '(No answer)', revealed: true, judged: 'pending' };
+      const prevJudged = sub.judged;
+      sub.revealed = true;
+      sub.judged = isCorrect ? 'correct' : 'wrong';
+      subs[teamId] = sub;
+
+      let updatedTeams = [...state.game.teams];
+      if (prevJudged === 'pending') {
+        const delta = isCorrect ? Number(sub.wager || 0) : -Number(sub.wager || 0);
+        updatedTeams = updatedTeams.map(t => t.id === teamId ? { ...t, score: t.score + delta } : t);
+      }
+      if (isCorrect) audio.correct();
+      else audio.wrong();
+
+      await saveGameUpdate({
+        teams: updatedTeams,
+        finalJeopardy: { ...state.game.finalJeopardy, submissions: subs }
+      });
+    };
+
+    window.showWinnerScreen = async () => {
+      audio.stopThinkMusic();
+      triggerConfetti();
+      audio.correct();
+      await saveGameUpdate({ phase: 'winner' });
+    };
+
+    window.adjustTeamScore = async (teamId, delta) => {
+      const updatedTeams = state.game.teams.map(t => t.id === teamId ? { ...t, score: t.score + delta } : t);
+      await saveGameUpdate({ teams: updatedTeams });
+    };
+
+    window.setControllingTeam = async (teamId) => {
+      await saveGameUpdate({ controllingTeamId: teamId });
+    };
+
+    window.addTeam = async () => {
+      const nameEl = document.getElementById('new-team-name');
+      const colorEl = document.getElementById('new-team-color');
+      const name = (nameEl?.value || '').trim();
+      if (!name) return;
+      const color = colorEl?.value || TEAM_COLORS[state.game.teams.length % TEAM_COLORS.length].hex;
+      const newTeam = { id: 't' + Date.now(), name, color, score: 0, players: [] };
+      await saveGameUpdate({ teams: [...state.game.teams, newTeam] });
+      if (nameEl) nameEl.value = '';
+    };
+
+    window.removeTeam = async (teamId) => {
+      if (state.game.teams.length <= 1) {
+        showToast("You need at least 1 team to play!", "error");
+        return;
+      }
+      const teams = state.game.teams.filter(t => t.id !== teamId);
+      const ctrl = state.game.controllingTeamId === teamId ? teams[0].id : state.game.controllingTeamId;
+      await saveGameUpdate({ teams, controllingTeamId: ctrl });
+    };
+
+    window.addPlayerToTeam = async (teamId) => {
+      const input = document.getElementById(`add-player-${teamId}`);
+      const name = (input?.value || '').trim();
+      if (!name) return;
+      const teams = state.game.teams.map(t => t.id === teamId ? { ...t, players: [...(t.players || []), name] } : t);
+      await saveGameUpdate({ teams });
+      if (input) input.value = '';
+    };
+
+    window.removePlayerFromTeam = async (teamId, playerIdx) => {
+      const teams = state.game.teams.map(t => {
+        if (t.id !== teamId) return t;
+        const copy = [...(t.players || [])];
+        copy.splice(playerIdx, 1);
+        return { ...t, players: copy };
+      });
+      await saveGameUpdate({ teams });
+    };
+
+    window.saveClueEdit = async (catIdx, rowIdx) => {
+      const clueEl = document.getElementById(`edit-clue-${catIdx}-${rowIdx}`);
+      const ansEl = document.getElementById(`edit-ans-${catIdx}-${rowIdx}`);
+      const cats = JSON.parse(JSON.stringify(state.game.categories));
+      cats[catIdx].clues[rowIdx].clue = clueEl.value;
+      cats[catIdx].clues[rowIdx].answer = ansEl.value;
+      await saveGameUpdate({ categories: cats });
+      showToast("Clue saved!", "success");
+    };
+
+    window.saveCategoryName = async (catIdx) => {
+      const el = document.getElementById(`edit-cat-name-${catIdx}`);
+      if (!el) return;
+      const cats = JSON.parse(JSON.stringify(state.game.categories));
+      cats[catIdx].name = el.value;
+      await saveGameUpdate({ categories: cats });
+      showToast("Category updated!", "success");
+    };
+
+    window.toggleMute = () => {
+      audio.muted = !audio.muted;
+      if (audio.muted) audio.stopThinkMusic();
+      render();
+    };
+
+    window.toggleTimerEnabled = async () => {
+      await saveGameUpdate({ timerEnabled: !state.game.timerEnabled });
+    };
+
+    window.toggleTvAdmin = () => {
+      state.showTvAdminDrawer = !state.showTvAdminDrawer;
+      render();
+    };
+
+    window.setAdminTab = (tab) => {
+      state.adminTab = tab;
+      render();
+    };
+
+    window.setEditCategory = (idx) => {
+      state.selectedCategoryForEdit = idx;
+      render();
+    };
+
+    window.goHome = () => {
+      audio.stopThinkMusic();
+      if (unsubscribeGame) unsubscribeGame();
+      state.mode = 'home';
+      state.game = null;
+      state.roomCode = '';
+      render();
+    };
+
+    window.handleJoinClick = (targetMode) => {
+      const codeInput = document.getElementById('join-room-code');
+      const code = codeInput ? codeInput.value : '';
+      if (targetMode === 'player') {
+        const nameInput = document.getElementById('join-player-name');
+        state.playerName = (nameInput?.value || '').trim() || 'Holiday Guest';
+      }
+      joinRoom(code, targetMode);
+    };
+
+    window.selectPlayerTeam = (teamId) => {
+      state.playerTeamId = teamId;
+      render();
+    };
+
+    window.triggerAIBoard = () => generateFullBoardAI();
+    window.triggerAIClue = (c, r) => regenerateSingleClueAI(c, r);
+
+    setInterval(() => {
+      if (!state.game?.timerStartedAt || !state.game?.timerEnabled) return;
+      const bar = document.getElementById('answer-timer-bar');
+      if (!bar) return;
+      const elapsed = (Date.now() - state.game.timerStartedAt) / 1000;
+      const pct = Math.max(0, 100 - (elapsed / 5) * 100);
+      bar.style.width = `${pct}%`;
+      if (pct <= 0) bar.classList.replace('bg-yellow-400', 'bg-red-500');
+    }, 100);
+
+    // =========================================================
+    // 10. RENDER FUNCTIONS
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderHome() {
+      return `
+        <div class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8">
+          <div class="max-w-3xl w-full text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-900/70 border border-yellow-400/50 text-yellow-200 text-xs font-bold uppercase tracking-widest mb-4">
+              🎄 Live Multiplayer Edition
+            </div>
+            <h1 class="font-display text-5xl sm:text-7xl font-black gold-text tracking-tight leading-none mb-3">
+              CHRISTMAS JEOPARDY
+            </h1>
+            <p class="text-blue-200 text-base sm:text-lg max-w-xl mx-auto">
+              Cast the board to your TV, let everyone buzz in from their phones, and enjoy AI-generated trivia for all ages!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl w-full">
+            <div class="bg-slate-900/80 backdrop-blur-md border border-yellow-400/30 rounded-2xl p-6 shadow-2xl flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 rounded-xl bg-yellow-400/20 text-yellow-300 flex items-center justify-center text-2xl mb-4">📺</div>
+                <h2 class="text-xl font-bold text-white mb-2">Host a New Game</h2>
+                <p class="text-sm text-blue-200/80 mb-6">
+                  Opens the TV game board with a fresh 4-digit Room Code, sound effects, Daily Doubles, Final Jeopardy, Host Cheat Sheet, and an inline Admin Panel.
+                </p>
+              </div>
+              <button onclick="createNewGame()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-extrabold text-base shadow-lg transition transform active:scale-95">
+                Create New Game (Host / TV)
+              </button>
+            </div>
+
+            <div class="bg-slate-900/80 backdrop-blur-md border border-blue-400/30 rounded-2xl p-6 shadow-2xl">
+              <div class="w-12 h-12 rounded-xl bg-red-500/20 text-red-300 flex items-center justify-center text-2xl mb-4">🔔</div>
+              <h2 class="text-xl font-bold text-white mb-3">Join an Existing Room</h2>
+              <div class="space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-blue-200 mb-1">4-Digit Room Code</label>
+                  <input id="join-room-code" type="text" maxlength="4" placeholder="e.g. X7K2"
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-blue-500/40 text-yellow-300 font-mono text-xl font-bold tracking-[0.25em] uppercase text-center focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-blue-200 mb-1">Your Name (for Players)</label>
+                  <input id="join-player-name" type="text" placeholder="Enter your name"
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-blue-500/40 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400" />
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <button onclick="handleJoinClick('player')" class="py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold shadow transition active:scale-95">
+                    Join Buzzer
+                  </button>
+                  <button onclick="handleJoinClick('remote')" class="py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold shadow transition active:scale-95">
+                    Host Remote
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminPanelContent() {
+      const g = state.game;
+      const tabBtn = (id, label) => `
+        <button onclick="setAdminTab('${id}')" class="px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition ${
+          state.adminTab === id ? 'bg-yellow-400 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+        }">${label}</button>
+      `;
+
+      let body = '';
+
+      if (state.adminTab === 'controls') {
+        const ac = g.activeClue;
+        body = `
+          <div class="space-y-4">
+            <!-- Host Cheat Sheet Quick Bar -->
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openCheatSheet()" class="py-2 px-3 rounded-xl bg-blue-900 hover:bg-blue-800 border border-yellow-400/50 text-yellow-300 text-xs font-bold shadow">
+                📋 View Cheat Sheet
+              </button>
+              <button onclick="exportCheatSheet()" class="py-2 px-3 rounded-xl bg-emerald-800 hover:bg-emerald-700 border border-emerald-400/40 text-white text-xs font-bold shadow">
+                ⬇️ Export / Print
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-2 items-center justify-between bg-slate-800/70 p-3 rounded-xl">
+              <div class="text-xs font-semibold text-blue-200">
+                5s Answer Timer: <span class="text-white">${g.timerEnabled ? 'ON' : 'OFF'}</span>
+              </div>
+              <button onclick="toggleTimerEnabled()" class="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold">
+                Toggle Timer
+              </button>
+            </div>
+
+            ${ac ? `
+              <div class="bg-blue-950/90 border border-yellow-400/50 rounded-xl p-4 space-y-3">
+                <div class="flex justify-between items-center text-xs font-bold uppercase tracking-wider text-yellow-300">
+                  <span>${escapeHtml(ac.categoryName)} — $${ac.isDailyDouble ? ac.wager + ' (DD)' : ac.value}</span>
+                  <span class="${g.buzzersOpen ? 'text-emerald-400' : 'text-red-300'}">${g.buzzersOpen ? 'BUZZERS OPEN' : 'LOCKED'}</span>
+                </div>
+                <p class="text-sm text-white font-medium">${escapeHtml(ac.clue)}</p>
+                <div class="bg-emerald-950/80 border border-emerald-500/40 p-2.5 rounded-lg text-sm text-emerald-200">
+                  <strong>Answer:</strong> ${escapeHtml(ac.answer)}
+                </div>
+
+                ${g.buzzedPlayer ? `
+                  <div class="p-3 rounded-lg border-2 border-yellow-400 bg-yellow-400/15 text-center">
+                    <div class="text-xs uppercase font-bold text-yellow-300">Buzzed In!</div>
+                    <div class="text-lg font-extrabold text-white">${escapeHtml(g.buzzedPlayer.name)} (${escapeHtml(g.buzzedPlayer.teamName)})</div>
+                  </div>
+                ` : ''}
+
+                <div class="grid grid-cols-2 gap-2">
+                  ${!ac.isDailyDouble ? `
+                    <button onclick="unlockBuzzers()" class="py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">🔓 Unlock Buzzers</button>
+                    <button onclick="lockBuzzers()" class="py-2.5 rounded-lg bg-slate-600 hover:bg-slate-500 font-bold text-sm">🔒 Lock Buzzers</button>
+                  ` : ''}
+                  <button onclick="markCorrect()" class="py-2.5 rounded-lg bg-green-600 hover:bg-green-500 font-bold text-sm">✓ Correct (+$${ac.isDailyDouble ? ac.wager : ac.value})</button>
+                  <button onclick="markIncorrect()" class="py-2.5 rounded-lg bg-red-600 hover:bg-red-500 font-bold text-sm">✗ Incorrect (No Deduct)</button>
+                  <button onclick="revealClueAnswer()" class="py-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 font-bold text-sm">👁 Reveal Answer</button>
+                  <button onclick="returnToBoard()" class="py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 font-bold text-sm">↩ Back to Board</button>
+                </div>
+              </div>
+            ` : `
+              <div class="bg-slate-800/60 border border-slate-700 rounded-xl p-4 text-center">
+                <p class="text-sm text-slate-300 mb-3">Select a clue from the board below or trigger Final Jeopardy.</p>
+                <button onclick="triggerFinalJeopardy()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-500 font-extrabold text-sm shadow">
+                  🏆 Start Final Jeopardy
+                </button>
+              </div>
+            `}
+
+            ${g.phase === 'board' ? `
+              <div class="grid grid-cols-3 gap-1.5 max-h-48 overflow-y-auto p-1">
+                ${g.categories.map((cat, ci) => cat.clues.map((cl, ri) => {
+                  const used = g.usedClues.includes(`${ci}-${ri}`);
+                  return `<button onclick="selectClue(${ci},${ri})" ${used ? 'disabled' : ''} class="px-2 py-1.5 rounded text-[11px] font-bold truncate ${
+                    used ? 'bg-slate-800 text-slate-600' : 'bg-blue-900 hover:bg-blue-700 text-yellow-300'
+                  }">${escapeHtml(cat.name.slice(0, 7))} $${cl.value}</button>`;
+                }).join('')).join('')}
+              </div>
+            ` : ''}
+
+            ${g.phase === 'finalJeopardy' ? `
+              <div class="bg-red-950/70 border border-yellow-400/50 rounded-xl p-3 space-y-2">
+                <div class="text-xs font-bold uppercase text-yellow-300">Final Jeopardy Controls</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="setFJStage('wagering')" class="py-2 rounded bg-blue-700 text-xs font-bold">1. Open Wagers</button>
+                  <button onclick="setFJStage('clue')" class="py-2 rounded bg-indigo-700 text-xs font-bold">2. Show Clue + Music</button>
+                  <button onclick="setFJStage('reveal')" class="py-2 rounded bg-amber-600 text-xs font-bold">3. Reveal & Judge</button>
+                  <button onclick="showWinnerScreen()" class="py-2 rounded bg-emerald-600 text-xs font-bold">🏆 Crown Winner</button>
+                </div>
+                <div class="space-y-2 pt-2">
+                  ${g.teams.map(t => {
+                    const sub = g.finalJeopardy.submissions?.[t.id];
+                    return `
+                      <div class="bg-slate-900/80 p-2 rounded-lg text-xs flex flex-col gap-1">
+                        <div class="flex justify-between font-bold">
+                          <span>${escapeHtml(t.name)}</span>
+                          <span class="text-yellow-300">Wager: $${sub ? sub.wager : 0}</span>
+                        </div>
+                        <div class="text-slate-300 italic">${sub ? escapeHtml(sub.answer) : 'Waiting...'}</div>
+                        <div class="flex gap-1.5 pt-1">
+                          <button onclick="judgeFJTeam('${t.id}', true)" class="flex-1 py-1 rounded bg-green-700 font-bold">✓ Right</button>
+                          <button onclick="judgeFJTeam('${t.id}', false)" class="flex-1 py-1 rounded bg-red-700 font-bold">✗ Wrong</button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Quick Score & Control</div>
+              ${g.teams.map(t => `
+                <div class="flex items-center justify-between gap-2 bg-slate-800/70 p-2 rounded-lg">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-3 h-3 rounded-full shrink-0" style="background:${t.color}"></span>
+                    <span class="text-sm font-bold truncate">${escapeHtml(t.name)}</span>
+                    <span class="text-xs font-mono text-yellow-300">$${t.score}</span>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="adjustTeamScore('${t.id}', -200)" class="px-2 py-1 rounded bg-red-800 hover:bg-red-700 text-xs font-bold">-200</button>
+                    <button onclick="adjustTeamScore('${t.id}', 200)" class="px-2 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-xs font-bold">+200</button>
+                    <button onclick="setControllingTeam('${t.id}')" class="px-2 py-1 rounded text-xs font-bold ${g.controllingTeamId === t.id ? 'bg-yellow-400 text-slate-950' : 'bg-slate-700'}">★</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.adminTab === 'teams') {
+        body = `
+          <div class="space-y-4">
+            <div class="bg-slate-800/80 p-3 rounded-xl space-y-2">
+              <div class="text-xs font-bold uppercase text-yellow-300">Add New Team</div>
+              <div class="flex gap-2">
+                <input id="new-team-name" type="text" placeholder="Team Name" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+                <select id="new-team-color" class="px-2 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+                  ${TEAM_COLORS.map(c => `<option value="${c.hex}">${c.name}</option>`).join('')}
+                </select>
+                <button onclick="addTeam()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Add</button>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${g.teams.map(t => `
+                <div class="bg-slate-800/70 border border-slate-700 p-3 rounded-xl space-y-2">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2 font-bold text-sm">
+                      <span class="w-3.5 h-3.5 rounded-full" style="background:${t.color}"></span>
+                      ${escapeHtml(t.name)}
+                    </div>
+                    <button onclick="removeTeam('${t.id}')" class="text-xs text-red-400 hover:text-red-300 font-semibold">Remove Team</button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${(t.players || []).map((p, idx) => `
+                      <span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900 text-xs">
+                        ${escapeHtml(p)}
+                        <button onclick="removePlayerFromTeam('${t.id}', ${idx})" class="text-red-400 hover:text-red-300">×</button>
+                      </span>
+                    `).join('')}
+                  </div>
+                  <div class="flex gap-2 pt-1">
+                    <input id="add-player-${t.id}" type="text" placeholder="Add player name" class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white" />
+                    <button onclick="addPlayerToTeam('${t.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold">+ Player</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const cat = g.categories[state.selectedCategoryForEdit];
+        body = `
+          <div class="space-y-4">
+            <button onclick="triggerAIBoard()" ${state.aiLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:brightness-110 font-extrabold text-sm shadow flex items-center justify-center gap-2">
+              ${state.aiLoading ? '⏳ Generating Festive Trivia...' : '✨ AI Generate Full Board (Gemini)'}
+            </button>
+
+            <div class="flex flex-wrap gap-1.5">
+              ${g.categories.map((c, idx) => `
+                <button onclick="setEditCategory(${idx})" class="px-2.5 py-1.5 rounded-lg text-xs font-bold ${
+                  state.selectedCategoryForEdit === idx ? 'bg-yellow-400 text-slate-950' : 'bg-slate-800 text-slate-300'
+                }">${escapeHtml(c.name)}</button>
+              `).join('')}
+            </div>
+
+            <div class="bg-slate-800/80 p-3 rounded-xl space-y-2">
+              <div class="flex gap-2">
+                <input id="edit-cat-name-${state.selectedCategoryForEdit}" type="text" value="${escapeHtml(cat.name)}" class="flex-1 px-3 py-1.5 rounded bg-slate-950 border border-slate-700 text-sm font-bold text-yellow-300" />
+                <button onclick="saveCategoryName(${state.selectedCategoryForEdit})" class="px-3 py-1.5 rounded bg-blue-600 text-xs font-bold">Save</button>
+              </div>
+            </div>
+
+            <div class="space-y-3 max-h-[50vh] overflow-y-auto pr-1">
+              ${cat.clues.map((cl, rIdx) => `
+                <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl space-y-2">
+                  <div class="flex justify-between items-center">
+                    <span class="text-xs font-bold text-yellow-400">$${cl.value}</span>
+                    <button onclick="triggerAIClue(${state.selectedCategoryForEdit}, ${rIdx})" ${state.aiLoading ? 'disabled' : ''} class="text-[11px] font-bold px-2 py-1 rounded bg-purple-700 hover:bg-purple-600">
+                      ✨ Swap Clue
+                    </button>
+                  </div>
+                  <textarea id="edit-clue-${state.selectedCategoryForEdit}-${rIdx}" rows="2" class="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-xs text-white">${escapeHtml(cl.clue)}</textarea>
+                  <input id="edit-ans-${state.selectedCategoryForEdit}-${rIdx}" type="text" value="${escapeHtml(cl.answer)}" class="w-full px-2.5 py-1.5 rounded bg-slate-950 border border-emerald-700/60 text-xs text-emerald-200" />
+                  <button onclick="saveClueEdit(${state.selectedCategoryForEdit}, ${rIdx})" class="px-3 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-xs font-bold">Save Clue</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4">
+          <div class="flex gap-2 border-b border-slate-700 pb-3">
+            ${tabBtn('controls', 'Controls')}
+            ${tabBtn('teams', 'Teams')}
+            ${tabBtn('questions', 'Questions / AI')}
+          </div>
+          ${body}
+        </div>
+      `;
+    }
+
+    function renderTVView() {
+      const g = state.game;
+      return `
+        <div class="flex-1 flex flex-col h-screen overflow-hidden">
+          <div class="holly-trim w-full shrink-0"></div>
+
+          <header class="shrink-0 px-4 py-2.5 bg-slate-950/85 border-b border-yellow-400/30 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <button onclick="goHome()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold shrink-0">← Exit</button>
+              <h1 class="font-display text-xl sm:text-2xl font-black gold-text truncate">CHRISTMAS JEOPARDY</h1>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+              <div class="px-3 py-1 rounded-xl bg-blue-950 border border-yellow-400/60 text-center">
+                <div class="text-[9px] uppercase font-bold text-blue-200 leading-none">Room Code</div>
+                <div class="font-mono text-lg sm:text-xl font-black text-yellow-300 tracking-widest leading-tight">${g.roomCode}</div>
+              </div>
+              <button onclick="openCheatSheet()" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 border border-yellow-400/40 text-yellow-300 text-xs font-bold" title="Host Cheat Sheet">
+                📋 Cheat Sheet
+              </button>
+              <button onclick="toggleMute()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold" title="Toggle Sound">
+                ${audio.muted ? '🔇' : '🔊'}
+              </button>
+              <button onclick="toggleTvAdmin()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs sm:text-sm font-bold shadow">
+                ${state.showTvAdminDrawer ? 'Hide Admin' : 'Admin Panel'}
+              </button>
+            </div>
+          </header>
+
+          <div class="flex-1 flex overflow-hidden relative">
+            <main class="flex-1 flex flex-col p-2 sm:p-4 overflow-hidden">
+              <div class="flex-1 grid grid-cols-6 gap-1.5 sm:gap-2.5 min-h-0">
+                ${g.categories.map(cat => `
+                  <div class="jeopardy-category rounded-lg flex items-center justify-center p-1.5 sm:p-2 text-center font-extrabold text-[11px] sm:text-sm md:text-base uppercase tracking-wide leading-tight text-white">
+                    ${escapeHtml(cat.name)}
+                  </div>
+                `).join('')}
+
+                ${[0, 1, 2, 3, 4].map(rowIdx =>
+                  g.categories.map((cat, catIdx) => {
+                    const key = `${catIdx}-${rowIdx}`;
+                    const used = g.usedClues.includes(key);
+                    const val = cat.clues[rowIdx].value;
+                    return `
+                      <button onclick="selectClue(${catIdx}, ${rowIdx})" ${used ? 'disabled' : ''}
+                        class="jeopardy-cell rounded-lg flex items-center justify-center font-display font-black text-lg sm:text-2xl md:text-4xl ${
+                          used ? 'opacity-20 cursor-default' : 'gold-text'
+                        }">
+                        ${used ? '' : '$' + val}
+                      </button>
+                    `;
+                  }).join('')
+                ).join('')}
+              </div>
+            </main>
+
+            ${state.showTvAdminDrawer ? `
+              <aside class="w-full sm:w-96 bg-slate-900/95 backdrop-blur-md border-l border-yellow-400/30 p-4 overflow-y-auto shrink-0 z-20">
+                ${renderAdminPanelContent()}
+              </aside>
+            ` : ''}
+          </div>
+
+          <footer class="shrink-0 bg-slate-950/95 border-t border-yellow-400/40 px-3 py-2.5">
+            <div class="flex items-center justify-center gap-3 overflow-x-auto pb-1">
+              ${g.teams.map(t => {
+                const isBuzzed = g.buzzedPlayer?.teamId === t.id;
+                const isCtrl = g.controllingTeamId === t.id;
+                return `
+                  <div class="min-w-[140px] sm:min-w-[180px] rounded-xl px-4 py-2 border-2 transition ${
+                    isBuzzed ? 'border-yellow-400 bg-yellow-400/20 pulse-gold scale-105' :
+                    isCtrl ? 'border-emerald-400/80 bg-slate-900' : 'border-slate-700/80 bg-slate-900/80'
+                  }">
+                    <div class="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wide">
+                      <span class="flex items-center gap-1.5 truncate">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${t.color}"></span>
+                        <span class="truncate">${escapeHtml(t.name)}</span>
+                      </span>
+                      ${isCtrl ? '<span class="text-emerald-400 text-[10px]">★</span>' : ''}
+                    </div>
+                    <div class="font-display text-2xl sm:text-3xl font-black gold-text leading-tight">$${t.score}</div>
+                    ${isBuzzed ? `<div class="text-[11px] font-bold text-yellow-200 truncate">🔔 ${escapeHtml(g.buzzedPlayer.name)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </footer>
+
+          ${g.phase === 'clue' && g.activeClue ? renderClueModal() : ''}
+          ${g.phase === 'dailyDouble' && g.activeClue ? renderDailyDoubleSplash() : ''}
+          ${g.phase === 'finalJeopardy' ? renderFinalJeopardyTV() : ''}
+          ${g.phase === 'winner' ? renderWinnerScreen() : ''}
+        </div>
+      `;
+    }
+
+    function renderClueModal() {
+      const g = state.game;
+      const ac = g.activeClue;
+      return `
+        <div class="fixed inset-0 z-40 flex flex-col items-center justify-center p-6 text-center" style="background: radial-gradient(circle, #0a14e6 0%, #03076b 100%);">
+          <div class="max-w-5xl w-full flex flex-col items-center gap-6 animate-pop">
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <span class="px-4 py-1.5 rounded-full bg-black/40 border border-yellow-400/50 text-yellow-300 font-bold uppercase tracking-widest text-sm">
+                ${escapeHtml(ac.categoryName)} — $${ac.isDailyDouble ? ac.wager + ' (Daily Double)' : ac.value}
+              </span>
+              ${!ac.isDailyDouble ? `
+                <span class="px-4 py-1.5 rounded-full font-extrabold text-sm uppercase tracking-wider ${
+                  g.buzzersOpen ? 'bg-emerald-500 text-slate-950 animate-pulse' : 'bg-red-900/90 text-red-100 border border-red-400'
+                }">
+                  ${g.buzzersOpen ? '🔔 BUZZERS OPEN!' : '🔒 BUZZERS LOCKED'}
+                </span>
+              ` : ''}
+            </div>
+
+            <div class="font-display text-3xl sm:text-5xl md:text-6xl font-bold text-white leading-tight drop-shadow-lg my-4">
+              ${escapeHtml(ac.clue)}
+            </div>
+
+            ${ac.revealAnswer ? `
+              <div class="px-8 py-4 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 shadow-2xl">
+                <div class="text-xs uppercase font-bold tracking-widest text-emerald-300 mb-1">Correct Response</div>
+                <div class="font-display text-2xl sm:text-4xl font-black text-white">${escapeHtml(ac.answer)}</div>
+              </div>
+            ` : ''}
+
+            ${g.buzzedPlayer ? `
+              <div class="w-full max-w-xl p-5 rounded-2xl bg-slate-950/85 border-4 border-yellow-400 pulse-gold">
+                <div class="text-sm uppercase font-bold tracking-widest text-yellow-300 mb-1">First to Buzz In!</div>
+                <div class="text-3xl sm:text-4xl font-black text-white">
+                  ${escapeHtml(g.buzzedPlayer.name)} <span class="text-yellow-300">(${escapeHtml(g.buzzedPlayer.teamName)})</span>
+                </div>
+                ${g.timerEnabled && g.timerStartedAt ? `
+                  <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden mt-4">
+                    <div id="answer-timer-bar" class="h-full bg-yellow-400 transition-all duration-100" style="width:100%"></div>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap justify-center gap-2 pt-4">
+              ${!ac.isDailyDouble && !ac.revealAnswer ? `
+                <button onclick="unlockBuzzers()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shadow-lg">🔓 Unlock Buzzers</button>
+              ` : ''}
+              ${g.buzzedPlayer || ac.isDailyDouble ? `
+                <button onclick="markCorrect()" class="px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white font-extrabold shadow-lg">✓ Correct</button>
+                <button onclick="markIncorrect()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-extrabold shadow-lg">✗ Wrong (No Deduct)</button>
+              ` : ''}
+              ${!ac.revealAnswer ? `
+                <button onclick="revealClueAnswer()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shadow-lg">Reveal Answer</button>
+              ` : ''}
+              <button onclick="returnToBoard()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-white/30 text-white font-bold shadow-lg">↩ Back to Board</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDailyDoubleSplash() {
+      const team = getTeam(state.game.controllingTeamId);
+      const maxWager = Math.max(team?.score || 0, 1000);
+      return `
+        <div class="fixed inset-0 z-40 flex flex-col items-center justify-center p-6 text-center" style="background: radial-gradient(circle, #b91c1c 0%, #450a0a 100%);">
+          <div class="max-w-xl w-full animate-pop space-y-6">
+            <div class="text-6xl">🎄✨</div>
+            <h2 class="font-display text-5xl sm:text-7xl font-black gold-text tracking-wide">DAILY DOUBLE!</h2>
+            <p class="text-xl text-yellow-100 font-bold">
+              ${escapeHtml(team?.name || 'Controlling Team')} — Wager up to <span class="text-yellow-300">$${maxWager}</span>
+            </p>
+            <div class="bg-slate-950/75 border-2 border-yellow-400 rounded-2xl p-6 space-y-4">
+              <input id="dd-wager-input" type="number" min="0" max="${maxWager}" value="${Math.min(1000, maxWager)}"
+                class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-yellow-400/50 text-center font-mono text-3xl font-black text-yellow-300" />
+              <button onclick="startDailyDoubleClue()" class="w-full py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-lg shadow-xl">
+                Lock Wager & Reveal Clue
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFinalJeopardyTV() {
+      const fj = state.game.finalJeopardy;
+      return `
+        <div class="fixed inset-0 z-40 flex flex-col items-center justify-center p-6 text-center" style="background: radial-gradient(circle, #060ce9 0%, #020536 100%);">
+          <div class="max-w-4xl w-full animate-pop space-y-6">
+            <div class="inline-block px-4 py-1 rounded-full bg-red-700 border border-yellow-400 text-yellow-200 text-xs font-bold uppercase tracking-widest">Final Jeopardy</div>
+            <h2 class="font-display text-4xl sm:text-6xl font-black gold-text">${escapeHtml(fj.category)}</h2>
+
+            ${fj.stage === 'category' ? `
+              <p class="text-blue-200 text-lg">Teams, prepare your secret wagers on your phones!</p>
+              <button onclick="setFJStage('wagering')" class="px-8 py-3.5 rounded-xl bg-yellow-400 text-slate-950 font-black text-lg">Open Wagers</button>
+            ` : ''}
+
+            ${fj.stage === 'wagering' ? `
+              <p class="text-yellow-200 text-xl font-bold animate-pulse">Waiting for teams to lock in wagers...</p>
+              <button onclick="setFJStage('clue')" class="px-8 py-3.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-lg">Reveal Final Clue & Start Music</button>
+            ` : ''}
+
+            ${fj.stage === 'clue' ? `
+              <div class="font-display text-3xl sm:text-5xl font-bold text-white leading-snug my-4">${escapeHtml(fj.clue)}</div>
+              <p class="text-blue-200 text-sm">Submit your final answer on your phone!</p>
+              <button onclick="setFJStage('reveal')" class="px-8 py-3.5 rounded-xl bg-amber-500 text-slate-950 font-black text-lg">Stop Music & Reveal Answers</button>
+            ` : ''}
+
+            ${fj.stage === 'reveal' ? `
+              <div class="bg-emerald-950/80 border border-emerald-400 rounded-xl p-3 text-xl font-bold text-emerald-200 mb-4">
+                Answer: ${escapeHtml(fj.answer)}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${state.game.teams.map(t => {
+                  const sub = fj.submissions?.[t.id];
+                  return `
+                    <div class="bg-slate-950/85 border-2 border-yellow-400/60 rounded-2xl p-4 text-left space-y-2">
+                      <div class="font-bold text-lg text-white">${escapeHtml(t.name)}</div>
+                      <div class="text-sm text-blue-200 italic">"${sub ? escapeHtml(sub.answer) : '(No answer)'}"</div>
+                      <div class="font-mono text-yellow-300 font-bold">Wager: $${sub ? sub.wager : 0} | Total: $${t.score}</div>
+                      <div class="flex gap-2 pt-1">
+                        <button onclick="judgeFJTeam('${t.id}', true)" class="flex-1 py-1.5 rounded bg-green-600 text-xs font-bold">✓ Right</button>
+                        <button onclick="judgeFJTeam('${t.id}', false)" class="flex-1 py-1.5 rounded bg-red-600 text-xs font-bold">✗ Wrong</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <button onclick="showWinnerScreen()" class="px-10 py-4 rounded-2xl bg-gradient-to-r from-yellow-400 to-amber-500 text-slate-950 font-black text-xl shadow-2xl mt-4">
+                🏆 Announce Winner!
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWinnerScreen() {
+      const sorted = [...state.game.teams].sort((a, b) => b.score - a.score);
+      const winner = sorted[0];
+      return `
+        <div class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center" style="background: radial-gradient(circle, #14532d 0%, #050a30 100%);">
+          <div class="max-w-2xl w-full animate-pop space-y-6">
+            <div class="text-7xl">🏆🎄</div>
+            <div class="text-sm font-bold uppercase tracking-[0.25em] text-yellow-300">Christmas Jeopardy Champions</div>
+            <h1 class="font-display text-5xl sm:text-7xl font-black gold-text">${escapeHtml(winner?.name || 'Winner')}</h1>
+            <div class="font-mono text-4xl font-black text-white">$${winner?.score || 0}</div>
+
+            <div class="bg-slate-950/75 border border-yellow-400/40 rounded-2xl p-4 space-y-2 text-left">
+              ${sorted.map((t, i) => `
+                <div class="flex items-center justify-between px-4 py-2.5 rounded-xl ${i === 0 ? 'bg-yellow-400/20 border border-yellow-400/60' : 'bg-slate-900/60'}">
+                  <span class="font-bold">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1)} ${escapeHtml(t.name)}</span>
+                  <span class="font-mono font-bold text-yellow-300">$${t.score}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <button onclick="returnToBoard()" class="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 font-bold">Back to Board</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRemoteView() {
+      return `
+        <div class="flex-1 flex flex-col max-w-2xl w-full mx-auto p-4">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="text-xs uppercase font-bold text-emerald-400 tracking-wider">Host Remote Control</div>
+              <h1 class="font-display text-2xl font-black gold-text">Room: ${state.roomCode}</h1>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openCheatSheet()" class="px-3 py-1.5 rounded-lg bg-blue-900 border border-yellow-400/50 text-yellow-300 text-xs font-bold">📋 Cheat Sheet</button>
+              <button onclick="goHome()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">Exit</button>
+            </div>
+          </div>
+          <div class="bg-slate-900/90 border border-yellow-400/30 rounded-2xl p-4 shadow-2xl">
+            ${renderAdminPanelContent()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPlayerView() {
+      const g = state.game;
+      const myTeam = getTeam(state.playerTeamId);
+      const alreadyAttempted = g.attemptedTeams.includes(state.playerTeamId);
+      const canBuzz = g.phase === 'clue' && g.buzzersOpen && !g.buzzedPlayer && !alreadyAttempted && !g.activeClue?.isDailyDouble;
+
+      if (g.phase === 'finalJeopardy') {
+        const sub = g.finalJeopardy.submissions?.[state.playerTeamId];
+        const maxWager = Math.max(0, myTeam?.score || 0);
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-5 max-w-md mx-auto w-full text-center space-y-5">
+            <div class="px-4 py-1 rounded-full bg-red-800 text-yellow-200 text-xs font-bold uppercase">Final Jeopardy — ${escapeHtml(g.finalJeopardy.category)}</div>
+            <h2 class="text-2xl font-bold text-white">${escapeHtml(myTeam?.name || 'Your Team')}</h2>
+            <p class="text-sm text-blue-200">Current Score: <strong class="text-yellow-300">$${myTeam?.score || 0}</strong></p>
+            ${sub ? `
+              <div class="w-full p-5 rounded-2xl bg-emerald-950/90 border-2 border-emerald-400 space-y-2">
+                <div class="text-lg font-bold text-emerald-300">✓ Locked In!</div>
+                <div class="text-sm text-white">Wager: $${sub.wager}</div>
+                <div class="text-sm text-blue-200 italic">"${escapeHtml(sub.answer)}"</div>
+              </div>
+            ` : `
+              <div class="w-full bg-slate-900/90 border border-yellow-400/40 rounded-2xl p-5 space-y-4 text-left">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-yellow-300 mb-1">Secret Wager ($0 – $${maxWager})</label>
+                  <input id="fj-player-wager" type="number" min="0" max="${maxWager}" value="0"
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-yellow-300 font-mono text-xl font-bold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-yellow-300 mb-1">Your Final Answer</label>
+                  <input id="fj-player-answer" type="text" placeholder="What is..."
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white" />
+                </div>
+                <button onclick="submitPlayerFJ()" class="w-full py-3.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-black text-base">
+                  Lock In Final Answer
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex-1 flex flex-col justify-between max-w-md mx-auto w-full p-5 min-h-screen">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-blue-300 uppercase">Room ${state.roomCode}</div>
+              <div class="text-lg font-extrabold text-white">${escapeHtml(state.playerName)}</div>
+            </div>
+            <button onclick="goHome()" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-bold">Leave</button>
+          </div>
+
+          <div class="my-4">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-blue-200 mb-2">Your Team</label>
+            <div class="flex flex-wrap gap-2">
+              ${g.teams.map(t => `
+                <button onclick="selectPlayerTeam('${t.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border-2 transition ${
+                  state.playerTeamId === t.id ? 'border-yellow-400 bg-yellow-400/20 text-white' : 'border-slate-700 bg-slate-900 text-slate-300'
+                }">
+                  <span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${t.color}"></span>
+                  ${escapeHtml(t.name)} ($${t.score})
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex-1 flex flex-col items-center justify-center my-6">
+            <button onclick="playerBuzz()" ${canBuzz ? '' : 'disabled'}
+              class="buzzer-btn w-64 h-64 sm:w-72 sm:h-72 rounded-full flex flex-col items-center justify-center text-white font-display font-black text-4xl tracking-wider select-none">
+              ${canBuzz ? 'BUZZ!' : alreadyAttempted ? 'TRIED' : g.buzzedPlayer ? 'BUZZED' : 'LOCKED'}
+            </button>
+
+            <div class="mt-8 text-center min-h-[48px]">
+              ${g.buzzedPlayer ? `
+                <div class="px-5 py-2.5 rounded-xl bg-yellow-400/20 border border-yellow-400 text-yellow-200 font-bold text-sm">
+                  🔔 ${escapeHtml(g.buzzedPlayer.name)} (${escapeHtml(g.buzzedPlayer.teamName)}) buzzed in!
+                </div>
+              ` : canBuzz ? `
+                <div class="text-emerald-400 font-extrabold text-base animate-pulse">Buzzers are OPEN — Tap fast!</div>
+              ` : alreadyAttempted ? `
+                <div class="text-red-300 font-bold text-sm">Your team already tried this clue.</div>
+              ` : `
+                <div class="text-blue-200/80 text-sm">Wait for the host to finish reading the clue...</div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      if (state.mode === 'home') app.innerHTML = renderHome();
+      else if (state.mode === 'tv' && state.game) app.innerHTML = renderTVView();
+      else if (state.mode === 'remote' && state.game) app.innerHTML = renderRemoteView();
+      else if (state.mode === 'player' && state.game) app.innerHTML = renderPlayerView();
+    }
+
+    window.createNewGame = createNewGame;
+    window.onload = async () => {
+      await initFirebase();
+      state.mode = 'home';
+      render();
+    };
+  </script>
+</body>
+</html>
